@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLUCOSPECTRA</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <div id="splash-screen" class="screen active splash-bg">
+            <div class="splash-content">
+                <div class="logo-icon"><span class="material-icons-round">water_drop</span></div>
+                <h1>GLUCOSPECTRA</h1>
+                <p>Non-invasive Smart Monitoring</p>
+                <div class="loader"></div>
+            </div>
+        </div>
+
+
+        <div id="login-screen" class="screen">
+            <div class="auth-container">
+                <div class="logo-icon-small"><span class="material-icons-round">water_drop</span></div>
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Sign in to your GLUCOSPECTRA account</p>
+
+                <form class="auth-form" onsubmit="event.preventDefault(); loginUser();">
+                    <div class="input-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="input-field" placeholder="Enter your email" required
+                            value="user@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="input-field" placeholder="Enter your password" required
+                            value="password123">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+                    <div class="auth-links">
+                        <span class="text-muted">Don't have an account?</span>
+                        <a href="#" class="primary-link interactive"
+                            onclick="switchAuthScreen('login-screen', 'signup-screen')">Sign Up</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- NEW SIGNUP SCREEN -->
+        <div id="signup-screen" class="screen">
+            <div class="auth-container">
+                <div class="logo-icon-small"><span class="material-icons-round">water_drop</span></div>
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Join GLUCOSPECTRA monitoring</p>
+
+                <form class="auth-form" onsubmit="event.preventDefault(); signupUser();">
+                    <div class="input-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="signup-name" class="input-field" placeholder="Enter your name" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="input-field" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="input-field" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Sign Up</button>
+                    <div class="auth-links">
+                        <span class="text-muted">Already have an account?</span>
+                        <a href="#" class="primary-link interactive"
+                            onclick="switchAuthScreen('signup-screen', 'login-screen')">Sign In</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="dashboard-screen" class="screen">
+            <header class="app-header">
+                <h2>Dashboard</h2>
+                <button class="icon-btn interactive" onclick="openSubScreen('profile-screen')"><span
+                        class="material-icons-round">account_circle</span></button>
+            </header>
+            <main class="content-scroll">
+                <div class="glucose-card">
+                    <h3>Current Glucose</h3>
+                    <div class="glucose-circle">
+                        <span class="value" id="glucose-value">105</span><span class="unit">mg/dL</span>
+                    </div>
+                    <div class="status-container"><span class="status normal">Normal Range</span></div>
+                    <p class="last-updated">Last reading: Just now</p>
+                </div>
+                <div class="quick-stats">
+                    <div class="stat-box interactive" onclick="showToast('Viewing historical average')">
+                        <span class="material-icons-round">trending_up</span>
+                        <h4>Average (24h)</h4>
+                        <p>112 mg/dL</p>
+                    </div>
+                    <div class="stat-box interactive" onclick="showToast('Opening battery power settings')">
+                        <span class="material-icons-round">battery_charging_full</span>
+                        <h4>Band Battery</h4>
+                        <p>85%</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+
+        <div id="trends-screen" class="screen">
+            <header class="app-header">
+                <h2>Trends</h2>
+                <button class="icon-btn interactive" onclick="openModal('calendar-modal')"><span
+                        class="material-icons-round">date_range</span></button>
+            </header>
+            <main class="content-scroll">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Glucose History</h3>
+                        <div class="toggle-group" id="chart-toggle">
+                            <button class="toggle-btn active" data-range="24h">24h</button>
+                            <button class="toggle-btn" data-range="weekly">Weekly</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 200px;">
+                        <canvas id="glucoseChart"></canvas>
+                    </div>
+                </div>
+                <div class="insights-container">
+                    <h3>Insights</h3>
+                    <div class="insight-card interactive" onclick="showToast('Viewing insight details...')">
+                        <div class="icon-wrapper"><span class="material-icons-round text-blue">lightbulb</span></div>
+                        <div class="insight-text">
+                            <h4>Stable Levels</h4>
+                            <p>Your glucose levels have been stable between 90-120 mg/dL for the past 6 hours.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="history-container">
+                    <h3>Recent Readings</h3>
+                    <div class="history-list" id="history-list">
+                        <!-- History items will be inserted here dynamically -->
+                    </div>
+                </div>
+            </main>
+        </div>
+
+
+        <div id="alerts-screen" class="screen">
+            <header class="app-header">
+                <h2>Alerts</h2>
+                <button class="icon-btn interactive" onclick="showToast('All alerts marked as read')"><span
+                        class="material-icons-round">done_all</span></button>
+            </header>
+            <main class="content-scroll">
+                <div class="alert-list" id="alert-list">
+                    <div class="alert-item warning interactive" onclick="showToast('Viewing alert detail...')">
+                        <div class="alert-icon"><span class="material-icons-round">warning</span></div>
+                        <div class="alert-text">
+                            <h4>High Glucose Warning</h4>
+                            <p>180 mg/dL recorded after meal.</p><span class="time">Yesterday, 2:00 PM</span>
+                        </div>
+                    </div>
+                    <div class="alert-item critical interactive"
+                        onclick="showToast('Viewing detailed critical alert...')">
+                        <div class="alert-icon"><span class="material-icons-round">error</span></div>
+                        <div class="alert-text">
+                            <h4>Low Glucose Alert</h4>
+                            <p>65 mg/dL. Please check your levels.</p><span class="time">Yesterday, 4:30 AM</span>
+                        </div>
+                    </div>
+                    <div class="alert-item info interactive" onclick="showToast('Viewing calibration log')">
+                        <div class="alert-icon"><span class="material-icons-round">info</span></div>
+                        <div class="alert-text">
+                            <h4>Band Calibration</h4>
+                            <p>Calibration completed successfully.</p><span class="time">Mar 12, 10:00 AM</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+
+        <div id="settings-screen" class="screen">
+            <header class="app-header">
+                <button class="icon-btn back-btn interactive"
+                    onclick="document.querySelector('.nav-item[data-target=\'dashboard-screen\']').click()"><span
+                        class="material-icons-round">arrow_back</span></button>
+                <h2>Settings</h2>
+                <div style="width: 40px;"></div>
+            </header>
+            <main class="content-scroll">
+                <div class="profile-banner interactive" onclick="openSubScreen('profile-screen')">
+                    <div class="profile-banner-img-wrapper">
+                        <img src="assets/user_avatar.png" alt="User Profile" class="profile-banner-img">
+                    </div>
+                    <div class="profile-banner-info">
+                        <h3>Alex Johnson</h3>
+                        <p>Type 1 Diabetes</p>
+                    </div>
+                    <span class="material-icons-round chevron">chevron_right</span>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Bluetooth Device</h3>
+                    <div class="device-card">
+                        <img src="assets/smart_band.png" alt="GLUCO-BAND-X2" class="device-image">
+                        <div class="device-info">
+                            <h4>GLUCO-BAND-X2</h4>
+                            <p class="status-indicator connected">Connected</p>
+                        </div>
+                        <button class="btn-secondary" onclick="simulatePairing(this)">Unpair</button>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Preferences</h3>
+                    <div class="settings-list">
+                        <div class="settings-item interactive" onclick="openSubScreen('notification-screen')">
+                            <span class="material-icons-round">notifications_active</span><span>Notification
+                                Sounds</span><span class="material-icons-round chevron">chevron_right</span>
+                        </div>
+                        <div class="settings-item interactive" onclick="openSubScreen('sync-screen')">
+                            <span class="material-icons-round">sync</span><span>Sync Frequency</span><span
+                                class="value-text">Real-time</span>
+                            <span class="material-icons-round chevron" style="margin-left: 8px;">chevron_right</span>
+                        </div>
+                        <div class="settings-item interactive" onclick="showToast('Units switched to mmol/L')">
+                            <span class="material-icons-round">straighten</span><span>Measurement Units</span><span
+                                class="value-text">mg/dL</span>
+                            <span class="material-icons-round chevron" style="margin-left: 8px;">chevron_right</span>
+                        </div>
+                        <div class="settings-item interactive" onclick="showToast('Exporting data as CSV...')">
+                            <span class="material-icons-round">import_export</span><span>Data Export</span><span
+                                class="material-icons-round chevron">chevron_right</span>
+                        </div>
+                        <div class="settings-item toggle-item"
+                            style="padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;">
+                            <div class="item-content" style="display: flex; align-items: center;">
+                                <span class="material-icons-round"
+                                    style="color: var(--text-muted); margin-right: 16px; font-size: 1.3rem;">dark_mode</span>
+                                <span style="font-weight: 500; color: var(--text-main);">Dark Mode</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" onchange="toggleDarkMode(this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item interactive" onclick="openSubScreen('support-screen')">
+                            <span class="material-icons-round">help</span><span>Support & FAQ</span><span
+                                class="material-icons-round chevron">chevron_right</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+
+        <nav id="bottom-nav" class="bottom-nav hidden">
+            <a href="#" class="nav-item active" data-target="dashboard-screen">
+                <span class="material-icons-round">dashboard</span><span>Home</span>
+            </a>
+            <a href="#" class="nav-item" data-target="trends-screen">
+                <span class="material-icons-round">show_chart</span><span>Trends</span>
+            </a>
+            <a href="#" class="nav-item" data-target="alerts-screen">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">notifications</span>
+                    <span id="nav-alert-badge" class="badge hidden">0</span>
+                </div>
+                <span>Alerts</span>
+            </a>
+            <a href="#" class="nav-item" data-target="settings-screen">
+                <span class="material-icons-round">bluetooth_connected</span><span>Band</span>
+            </a>
+        </nav>
+
+        <div id="profile-screen" class="screen sub-screen">
+            <header class="app-header">
+                <button class="icon-btn back-btn interactive" onclick="closeSubScreen('profile-screen')"><span
+                        class="material-icons-round">arrow_back</span></button>
+                <h2>User Profile</h2>
+                <div style="width: 40px;"></div> <!-- spacer -->
+            </header>
+            <main class="content-scroll">
+                <div class="profile-header text-center"
+                    style="text-align: center; margin-bottom: 30px; margin-top: 20px;">
+                    <div class="profile-avatar"
+                        style="width: 100px; height: 100px; background: var(--primary-gradient); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <span class="material-icons-round" style="font-size: 4rem;">person</span>
+                    </div>
+                    <h3 id="profile-user-name" style="font-size: 1.5rem; color: var(--text-main);">Alex Johnson</h3>
+                    <p style="color: var(--text-muted);">Type 1 Diabetes</p>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Medical Details</h3>
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <span class="material-icons-round">monitor_weight</span><span>Weight</span><span
+                                class="value-text">72 kg</span>
+                        </div>
+                        <div class="settings-item">
+                            <span class="material-icons-round">height</span><span>Height</span><span
+                                class="value-text">175 cm</span>
+                        </div>
+                        <div class="settings-item">
+                            <span class="material-icons-round">track_changes</span><span>Target Range</span><span
+                                class="value-text">90 - 140 mg/dL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary interactive"
+                    style="width: 100%; margin-top: 20px; background: #EF4444; color: white; border: none; padding: 16px; border-radius: 16px; font-weight: 600; font-size: 1rem;"
+                    onclick="logoutUser()">Sign Out</button>
+            </main>
+        </div>
+
+        <!-- SUPPORT SCREEN -->
+        <div id="support-screen" class="screen sub-screen">
+            <header class="app-header">
+                <button class="icon-btn back-btn interactive" onclick="closeSubScreen('support-screen')"><span
+                        class="material-icons-round">arrow_back</span></button>
+                <h2>Support & FAQ</h2>
+                <div style="width: 40px;"></div> <!-- spacer -->
+            </header>
+            <main class="content-scroll">
+                <div class="settings-section">
+                    <h3>Frequently Asked Questions</h3>
+                    <div class="settings-list">
+                        <div class="settings-item interactive"
+                            style="flex-direction: column; align-items: flex-start; gap: 8px;"
+                            onclick="showToast('Opening FAQ item')">
+                            <span style="font-weight: 600;">How does non-invasive tracking work?</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">The band uses
+                                NIR spectroscopy to measure glucose through your skin without any needles.</span>
+                        </div>
+                        <div class="settings-item interactive"
+                            style="flex-direction: column; align-items: flex-start; gap: 8px;"
+                            onclick="showToast('Opening FAQ item')">
+                            <span style="font-weight: 600;">How often do I need to calibrate?</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">For best
+                                accuracy, we recommend calibrating with a traditional finger prick once every 7
+                                days.</span>
+                        </div>
+                        <div class="settings-item interactive"
+                            style="flex-direction: column; align-items: flex-start; gap: 8px;"
+                            onclick="showToast('Opening FAQ item')">
+                            <span style="font-weight: 600;">Is the band waterproof?</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">Yes, the band
+                                is IP68 water and dust resistant.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Contact Us</h3>
+                    <div class="settings-list">
+                        <div class="settings-item interactive" onclick="showToast('Opening Email')">
+                            <span class="material-icons-round">email</span><span>Email Support</span><span
+                                class="material-icons-round chevron">chevron_right</span>
+                        </div>
+                        <div class="settings-item interactive" onclick="showToast('Calling Support')">
+                            <span class="material-icons-round">call</span><span>Call Toll-Free</span><span
+                                class="material-icons-round chevron">chevron_right</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- NOTIFICATION SETTINGS SCREEN -->
+        <div id="notification-screen" class="screen sub-screen">
+            <header class="app-header">
+                <button class="icon-btn back-btn interactive" onclick="closeSubScreen('notification-screen')"><span
+                        class="material-icons-round">arrow_back</span></button>
+                <h2>Notifications</h2>
+                <div style="width: 40px;"></div>
+            </header>
+            <main class="content-scroll">
+                <div class="settings-section">
+                    <h3>Alert Preferences</h3>
+                    <div class="settings-list">
+                        <div class="settings-item toggle-item">
+                            <div class="item-content">
+                                <span>High/Low Alerts</span>
+                                <p class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">Notify when glucose
+                                    leaves target range</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked onchange="showToast('Alert setting updated')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item toggle-item">
+                            <div class="item-content">
+                                <span>Sound</span>
+                                <p class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">Play sound for
+                                    incoming alerts</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked onchange="showToast('Sound preference saved')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item toggle-item">
+                            <div class="item-content">
+                                <span>Vibration</span>
+                                <p class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">Vibrate band on alert
+                                </p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked onchange="showToast('Vibration preference saved')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- SYNC SETTINGS SCREEN -->
+        <div id="sync-screen" class="screen sub-screen">
+            <header class="app-header">
+                <button class="icon-btn back-btn interactive" onclick="closeSubScreen('sync-screen')"><span
+                        class="material-icons-round">arrow_back</span></button>
+                <h2>Sync Frequency</h2>
+                <div style="width: 40px;"></div>
+            </header>
+            <main class="content-scroll">
+                <div class="settings-section">
+                    <h3>Data Update Rate</h3>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 16px; padding: 0 4px;">Choose how
+                        often the band sends data to your phone. Faster sync uses more battery.</p>
+                    <div class="settings-list">
+                        <div class="settings-item radio-item interactive" onclick="selectRadio(this, 'Real-time')">
+                            <span>Real-time (Continuous)</span>
+                            <span class="material-icons-round selection-icon text-blue">radio_button_checked</span>
+                        </div>
+                        <div class="settings-item radio-item interactive" onclick="selectRadio(this, '5 Minutes')">
+                            <span>Every 5 Minutes</span>
+                            <span class="material-icons-round selection-icon"
+                                style="color: var(--border-color);">radio_button_unchecked</span>
+                        </div>
+                        <div class="settings-item radio-item interactive" onclick="selectRadio(this, '15 Minutes')">
+                            <span>Every 15 Minutes</span>
+                            <span class="material-icons-round selection-icon"
+                                style="color: var(--border-color);">radio_button_unchecked</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- MODALS -->
+        <!-- CALENDAR MODAL -->
+        <div id="calendar-modal" class="modal-overlay hidden" onclick="closeModal('calendar-modal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>Select Date</h3>
+                    <button class="icon-btn interactive" onclick="closeModal('calendar-modal')"><span
+                            class="material-icons-round">close</span></button>
+                </div>
+                <div class="modal-body">
+                    <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Calendar selection
+                        will replace this placeholder.</p>
+                    <div
+                        style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; margin-bottom: 20px;">
+                        <!-- Dummy calendar days -->
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">M</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">T</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">W</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">T</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">F</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">S</div>
+                        <div style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">S</div>
+
+                        <div class="interactive" style="padding: 10px; border-radius: 50%; color: var(--text-muted);">10
+                        </div>
+                        <div class="interactive" style="padding: 10px; border-radius: 50%; color: var(--text-muted);">11
+                        </div>
+                        <div class="interactive"
+                            style="padding: 10px; border-radius: 50%; color: var(--primary-blue); background: rgba(0, 86, 210, 0.1); font-weight: bold;">
+                            12</div>
+                        <div class="interactive"
+                            style="padding: 10px; border-radius: 50%; color: white; background: var(--primary-blue); font-weight: bold;">
+                            13</div>
+                        <div style="padding: 10px; color: #cbd5e1;">14</div>
+                        <div style="padding: 10px; color: #cbd5e1;">15</div>
+                        <div style="padding: 10px; color: #cbd5e1;">16</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
